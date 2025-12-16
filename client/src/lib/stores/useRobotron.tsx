@@ -279,10 +279,12 @@ export const useRobotron = create<RobotronState>()(
     
     spawnWave: () => {
       const { wave } = get();
-      const gruntCount = 5 + wave * 3;
-      const hulkCount = Math.floor(wave / 2);
-      const spheroidCount = wave >= 3 ? Math.floor((wave - 2) / 2) : 0;
-      const enforcerCount = wave >= 2 ? wave - 1 : 0;
+      const speedMultiplier = 0.6 + (wave - 1) * 0.15;
+      
+      const gruntCount = 3 + wave * 2;
+      const hulkCount = wave >= 2 ? Math.floor((wave - 1) / 2) : 0;
+      const spheroidCount = wave >= 4 ? Math.floor((wave - 3) / 2) : 0;
+      const enforcerCount = wave >= 3 ? Math.floor((wave - 2) / 2) : 0;
       const humanCount = 3 + Math.floor(wave / 2);
 
       set({ humans: [], enemies: [] });
@@ -293,7 +295,7 @@ export const useRobotron = create<RobotronState>()(
           position: getRandomEdgePosition(),
           type: "grunt",
           health: 1,
-          speed: 1.5 + wave * 0.1,
+          speed: 1.0 * speedMultiplier,
         });
       }
 
@@ -303,7 +305,7 @@ export const useRobotron = create<RobotronState>()(
           position: getRandomEdgePosition(),
           type: "hulk",
           health: 5,
-          speed: 0.8,
+          speed: 0.5 * speedMultiplier,
         });
       }
 
@@ -313,7 +315,7 @@ export const useRobotron = create<RobotronState>()(
           position: getRandomEdgePosition(),
           type: "spheroid",
           health: 2,
-          speed: 2.5,
+          speed: 1.5 * speedMultiplier,
         });
       }
 
@@ -323,7 +325,7 @@ export const useRobotron = create<RobotronState>()(
           position: getRandomEdgePosition(),
           type: "enforcer",
           health: 1,
-          speed: 1.2,
+          speed: 0.8 * speedMultiplier,
           lastShot: 0,
         });
       }
@@ -335,8 +337,8 @@ export const useRobotron = create<RobotronState>()(
           position: getRandomPosition(),
           type: types[Math.floor(Math.random() * types.length)],
           velocity: {
-            x: (Math.random() - 0.5) * 0.5,
-            y: (Math.random() - 0.5) * 0.5,
+            x: (Math.random() - 0.5) * 0.3 * speedMultiplier,
+            y: (Math.random() - 0.5) * 0.3 * speedMultiplier,
           },
         });
       }
