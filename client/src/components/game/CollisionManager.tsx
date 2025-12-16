@@ -1,0 +1,45 @@
+import { useFrame } from "@react-three/fiber";
+import { useRobotron } from "@/lib/stores/useRobotron";
+import { useAudio } from "@/lib/stores/useAudio";
+
+const PLAYER_RADIUS = 0.3;
+
+export function CollisionManager() {
+  const { 
+    enemies, 
+    playerPosition,
+    playerInvincible,
+    phase,
+    loseLife,
+    nextWave,
+  } = useRobotron();
+  
+  const { playHit } = useAudio();
+
+  useFrame(() => {
+    if (phase !== "playing") return;
+
+    if (!playerInvincible) {
+      for (const enemy of enemies) {
+        const dx = enemy.position.x - playerPosition.x;
+        const dy = enemy.position.y - playerPosition.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        const enemyRadius = enemy.type === "hulk" ? 0.5 : 0.35;
+        
+        if (dist < PLAYER_RADIUS + enemyRadius) {
+          loseLife();
+          playHit();
+          break;
+        }
+      }
+    }
+
+    const currentEnemies = useRobotron.getState().enemies;
+    if (currentEnemies.length === 0) {
+      nextWave();
+    }
+  });
+
+  return null;
+}

@@ -1,0 +1,111 @@
+import { useRef, useEffect } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useKeyboardControls } from "@react-three/drei";
+import * as THREE from "three";
+import { useRobotron, ARENA_BOUNDS, Position } from "@/lib/stores/useRobotron";
+import { useAudio } from "@/lib/stores/useAudio";
+
+const PLAYER_SPEED = 6;
+const SHOOT_COOLDOWN = 0.1;
+const BULLET_SPEED = 25;
+
+export function Player() {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const lastShootTime = useRef(0);
+  const shootDirectionRef = useRef<Position>({ x: 0, y: 0 });
+  
+  const [, getKeys] = useKeyboardControls();
+  
+  const { 
+    playerPosition, 
+    setPlayerPosition, 
+    phase,
+    playerInvincible,
+    addBullet,
+  } = useRobotron();
+  
+  const { playHit: playShoot } = useAudio();
+
+  useEffect(() => {
+    if (meshRef.current) {
+      meshRef.current.position.x = playerPosition.x;
+      meshRef.current.position.y = playerPosition.y;
+    }
+  }, []);
+
+  useFrame((state, delta) => {
+    if (phase !== "playing" || !meshRef.current) return;
+
+    const keys = getKeys();
+    const movement = { x: 0, y: 0 };
+    
+    if (keys.forward) movement.y += 1;
+    if (keys.backward) movement.y -= 1;
+    if (keys.leftward) movement.x -= 1;
+    if (keys.rightward) movement.x += 1;
+
+    if (movement.x !== 0 || movement.y !== 0) {
+      const length = Math.sqrt(movement.x ** 2 + movement.y ** 2);
+      movement.x /= length;
+      movement.y /= length;
+    }
+
+    let newX = playerPosition.x + movement.x * PLAYER_SPEED * delta;
+    let newY = playerPosition.y + movement.y * PLAYER_SPEED * delta;
+    
+    const halfWidth = ARENA_BOUNDS.width / 2 - 0.5;
+    const halfHeight = ARENA_BOUNDS.height / 2 - 0.5;
+    
+    newX = Math.max(-halfWidth, Math.min(halfWidth, newX));
+    newY = Math.max(-halfHeight, Math.min(halfHeight, newY));
+
+    setPlayerPosition({ x: newX, y: newY });
+    meshRef.current.position.x = newX;
+    meshRef.current.position.y = newY;
+
+    const shootDir = { x: 0, y: 0 };
+    if (keys.shootUp) shootDir.y += 1;
+    if (keys.shootDown) shootDir.y -= 1;
+    if (keys.shootLeft) shootDir.x -= 1;
+    if (keys.shootRight) shootDir.x += 1;
+
+    if (shootDir.x !== 0 || shootDir.y !== 0) {
+      const length = Math.sqrt(shootDir.x ** 2 + shootDir.y ** 2);
+      shootDir.x /= length;
+      shootDir.y /= length;
+      shootDirectionRef.current = shootDir;
+
+      const currentTime = state.clock.elapsedTime;
+      if (currentTime - lastShootTime.current >= SHOOT_COOLDOWN) {
+        lastShootTime.current = currentTime;
+        
+        addBullet({
+          id: "",
+          position: { x: newX, y: newY },
+          velocity: { 
+            x: shootDir.x * BULLET_SPEED, 
+            y: shootDir.y * BULLET_SPEED 
+          },
+          isPlayer: true,
+        });
+        playShoot();
+      }
+    }
+  });
+
+  const blinkOpacity = playerInvincible ? 
+    (Math.floor(Date.now() / 100) % 2 === 0 ? 0.3 : 1) : 1;
+
+  return (
+    <mesh ref={meshRef} position={[playerPosition.x, playerPosition.y, 0]}>
+      <boxGeometry args={[0.6, 0.6, 0.3]} />
+      <meshStandardMaterial 
+        color="#00ff00" 
+        emissive="#00ff00"
+        emissiveIntensity={0.5}
+        transparent
+        opacity={blinkOpacity}
+      />
+    </mesh>
+  );
+}

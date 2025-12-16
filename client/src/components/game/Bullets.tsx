@@ -1,0 +1,80 @@
+import { useFrame } from "@react-three/fiber";
+import { useRobotron, ARENA_BOUNDS } from "@/lib/stores/useRobotron";
+import { useAudio } from "@/lib/stores/useAudio";
+
+const PLAYER_HIT_RADIUS = 0.4;
+const ENEMY_HIT_RADIUS = 0.4;
+const BULLET_RADIUS = 0.15;
+
+export function Bullets() {
+  const { 
+    bullets, 
+    enemies, 
+    playerPosition,
+    playerInvincible,
+    phase,
+    removeBullet,
+    damageEnemy,
+    loseLife,
+    updateBullets,
+  } = useRobotron();
+  
+  const { playSuccess } = useAudio();
+
+  useFrame((_, delta) => {
+    if (phase !== "playing") return;
+
+    updateBullets(delta);
+
+    const currentBullets = useRobotron.getState().bullets;
+    const currentEnemies = useRobotron.getState().enemies;
+
+    for (const bullet of currentBullets) {
+      if (bullet.isPlayer) {
+        for (const enemy of currentEnemies) {
+          const dx = bullet.position.x - enemy.position.x;
+          const dy = bullet.position.y - enemy.position.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          const hitRadius = enemy.type === "hulk" ? 0.5 : ENEMY_HIT_RADIUS;
+          
+          if (dist < BULLET_RADIUS + hitRadius) {
+            removeBullet(bullet.id);
+            damageEnemy(enemy.id, 1);
+            playSuccess();
+            break;
+          }
+        }
+      } else {
+        if (!playerInvincible) {
+          const dx = bullet.position.x - playerPosition.x;
+          const dy = bullet.position.y - playerPosition.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          if (dist < BULLET_RADIUS + PLAYER_HIT_RADIUS) {
+            removeBullet(bullet.id);
+            loseLife();
+          }
+        }
+      }
+    }
+  });
+
+  return (
+    <group>
+      {bullets.map((bullet) => (
+        <mesh 
+          key={bullet.id} 
+          position={[bullet.position.x, bullet.position.y, 0]}
+        >
+          <sphereGeometry args={[BULLET_RADIUS, 8, 8]} />
+          <meshStandardMaterial 
+            color={bullet.isPlayer ? "#ffffff" : "#ff4444"}
+            emissive={bullet.isPlayer ? "#ffffff" : "#ff4444"}
+            emissiveIntensity={1}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
