@@ -6,6 +6,8 @@ import { Enemies } from "./Enemies";
 import { Bullets } from "./Bullets";
 import { Humans } from "./Humans";
 import { PowerUps } from "./PowerUps";
+import { Particles } from "./Particles";
+import { ScreenShake } from "./ScreenShake";
 import { Arena } from "./Arena";
 import { CollisionManager } from "./CollisionManager";
 import { GameUI } from "./GameUI";
@@ -59,6 +61,8 @@ function GameCanvas() {
             <Bullets />
             <Humans />
             <PowerUps />
+            <Particles />
+            <ScreenShake />
             <CollisionManager />
           </>
         )}

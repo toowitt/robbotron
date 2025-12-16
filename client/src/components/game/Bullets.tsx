@@ -1,6 +1,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useRobotron, ARENA_BOUNDS } from "@/lib/stores/useRobotron";
 import { useAudio } from "@/lib/stores/useAudio";
+import { useParticles } from "./Particles";
+import { useScreenShake } from "./ScreenShake";
 
 const PLAYER_HIT_RADIUS = 0.4;
 const ENEMY_HIT_RADIUS = 0.4;
@@ -22,6 +24,8 @@ export function Bullets() {
   } = useRobotron();
   
   const { playSuccess } = useAudio();
+  const { addExplosion, addImpact } = useParticles();
+  const { triggerShake } = useScreenShake();
 
   useFrame((_, delta) => {
     if (phase !== "playing") return;
@@ -43,6 +47,18 @@ export function Bullets() {
           if (dist < BULLET_RADIUS + hitRadius) {
             removeBullet(bullet.id);
             const damage = hasPowerUp("damage") ? DAMAGE_BOOST_MULTIPLIER : 1;
+            
+            const enemyColor = enemy.type === "grunt" ? "#ff0000" : 
+                              enemy.type === "hulk" ? "#9900ff" :
+                              enemy.type === "spheroid" ? "#ffff00" : "#00ffff";
+            
+            if (enemy.health <= damage) {
+              addExplosion(enemy.position.x, enemy.position.y, enemyColor, 15);
+              triggerShake(0.3, 0.12);
+            } else {
+              addImpact(bullet.position.x, bullet.position.y, "#ffffff");
+            }
+            
             damageEnemy(enemy.id, damage);
             playSuccess();
             break;
@@ -58,6 +74,7 @@ export function Bullets() {
           if (dist < BULLET_RADIUS + PLAYER_HIT_RADIUS) {
             removeBullet(bullet.id);
             loseLife();
+            triggerShake(0.8, 0.25);
           }
         }
       }

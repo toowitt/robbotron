@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRobotron } from "@/lib/stores/useRobotron";
 import { useAudio } from "@/lib/stores/useAudio";
+import { useScreenShake } from "./ScreenShake";
 
 const PLAYER_RADIUS = 0.3;
 
@@ -16,6 +17,7 @@ export function CollisionManager() {
   } = useRobotron();
   
   const { playHit } = useAudio();
+  const { triggerShake } = useScreenShake();
 
   useFrame(() => {
     if (phase !== "playing") return;
@@ -33,6 +35,7 @@ export function CollisionManager() {
         if (dist < PLAYER_RADIUS + enemyRadius) {
           loseLife();
           playHit();
+          triggerShake(0.8, 0.25);
           break;
         }
       }
