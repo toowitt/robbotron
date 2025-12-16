@@ -1,8 +1,14 @@
-import { useRobotron } from "@/lib/stores/useRobotron";
+import { useRobotron, PowerUpType } from "@/lib/stores/useRobotron";
 import { useAudio } from "@/lib/stores/useAudio";
 
+const POWER_UP_LABELS: Record<PowerUpType, { label: string; color: string }> = {
+  damage: { label: "DMG", color: "#ff6600" },
+  spread: { label: "SPR", color: "#00ffff" },
+  shield: { label: "SHD", color: "#ffff00" },
+};
+
 export function GameUI() {
-  const { score, highScore, lives, wave, phase } = useRobotron();
+  const { score, highScore, lives, wave, phase, activePowerUps } = useRobotron();
   const { isMuted, toggleMute } = useAudio();
 
   if (phase === "menu" || phase === "gameOver") return null;
@@ -40,6 +46,25 @@ export function GameUI() {
           </div>
         </div>
       </div>
+      
+      {activePowerUps.length > 0 && (
+        <div className="absolute bottom-16 left-4 flex flex-col gap-2">
+          {activePowerUps.map((ap) => {
+            const info = POWER_UP_LABELS[ap.type];
+            const remainingMs = Math.max(0, ap.expiresAt - Date.now());
+            const remainingSec = Math.ceil(remainingMs / 1000);
+            return (
+              <div 
+                key={ap.type}
+                className="bg-black/80 border-2 rounded px-3 py-1 font-mono text-sm"
+                style={{ borderColor: info.color, color: info.color }}
+              >
+                {info.label}: {remainingSec}s
+              </div>
+            );
+          })}
+        </div>
+      )}
       
       <div className="absolute bottom-4 right-4 pointer-events-auto">
         <button

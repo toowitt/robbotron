@@ -12,6 +12,7 @@ export function CollisionManager() {
     phase,
     loseLife,
     nextWave,
+    hasPowerUp,
   } = useRobotron();
   
   const { playHit } = useAudio();
@@ -19,7 +20,9 @@ export function CollisionManager() {
   useFrame(() => {
     if (phase !== "playing") return;
 
-    if (!playerInvincible) {
+    const hasShield = hasPowerUp("shield");
+    
+    if (!playerInvincible && !hasShield) {
       for (const enemy of enemies) {
         const dx = enemy.position.x - playerPosition.x;
         const dy = enemy.position.y - playerPosition.y;

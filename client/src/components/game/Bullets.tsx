@@ -5,6 +5,7 @@ import { useAudio } from "@/lib/stores/useAudio";
 const PLAYER_HIT_RADIUS = 0.4;
 const ENEMY_HIT_RADIUS = 0.4;
 const BULLET_RADIUS = 0.15;
+const DAMAGE_BOOST_MULTIPLIER = 3;
 
 export function Bullets() {
   const { 
@@ -17,6 +18,7 @@ export function Bullets() {
     damageEnemy,
     loseLife,
     updateBullets,
+    hasPowerUp,
   } = useRobotron();
   
   const { playSuccess } = useAudio();
@@ -40,13 +42,15 @@ export function Bullets() {
           
           if (dist < BULLET_RADIUS + hitRadius) {
             removeBullet(bullet.id);
-            damageEnemy(enemy.id, 1);
+            const damage = hasPowerUp("damage") ? DAMAGE_BOOST_MULTIPLIER : 1;
+            damageEnemy(enemy.id, damage);
             playSuccess();
             break;
           }
         }
       } else {
-        if (!playerInvincible) {
+        const hasShield = hasPowerUp("shield");
+        if (!playerInvincible && !hasShield) {
           const dx = bullet.position.x - playerPosition.x;
           const dy = bullet.position.y - playerPosition.y;
           const dist = Math.sqrt(dx * dx + dy * dy);

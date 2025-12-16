@@ -31,6 +31,19 @@ export interface Human {
   velocity: Position;
 }
 
+export type PowerUpType = "damage" | "spread" | "shield";
+
+export interface PowerUp {
+  id: string;
+  position: Position;
+  type: PowerUpType;
+}
+
+export interface ActivePowerUp {
+  type: PowerUpType;
+  expiresAt: number;
+}
+
 interface RobotronState {
   phase: GamePhase;
   score: number;
@@ -42,6 +55,9 @@ interface RobotronState {
   bullets: Bullet[];
   enemies: Enemy[];
   humans: Human[];
+  powerUps: PowerUp[];
+  activePowerUps: ActivePowerUp[];
+  killCount: number;
   shootDirection: Position;
   
   setPhase: (phase: GamePhase) => void;
@@ -71,6 +87,13 @@ interface RobotronState {
   spawnWave: () => void;
   
   setPlayerInvincible: (invincible: boolean) => void;
+  
+  addPowerUp: (powerUp: PowerUp) => void;
+  removePowerUp: (id: string) => void;
+  collectPowerUp: (id: string) => void;
+  updateActivePowerUps: () => void;
+  hasPowerUp: (type: PowerUpType) => boolean;
+  incrementKillCount: () => void;
 }
 
 const ARENA_WIDTH = 20;
@@ -96,6 +119,9 @@ const getRandomEdgePosition = (): Position => {
 let bulletIdCounter = 0;
 let enemyIdCounter = 0;
 let humanIdCounter = 0;
+let powerUpIdCounter = 0;
+
+const POWER_UP_DURATION = 8000;
 
 export const useRobotron = create<RobotronState>()(
   subscribeWithSelector((set, get) => ({
@@ -109,6 +135,9 @@ export const useRobotron = create<RobotronState>()(
     bullets: [],
     enemies: [],
     humans: [],
+    powerUps: [],
+    activePowerUps: [],
+    killCount: 0,
     shootDirection: { x: 0, y: 0 },
 
     setPhase: (phase) => set({ phase }),
@@ -117,6 +146,7 @@ export const useRobotron = create<RobotronState>()(
       bulletIdCounter = 0;
       enemyIdCounter = 0;
       humanIdCounter = 0;
+      powerUpIdCounter = 0;
       set({
         phase: "playing",
         score: 0,
@@ -127,6 +157,9 @@ export const useRobotron = create<RobotronState>()(
         bullets: [],
         enemies: [],
         humans: [],
+        powerUps: [],
+        activePowerUps: [],
+        killCount: 0,
       });
       setTimeout(() => get().setPlayerInvincible(false), 2000);
       get().spawnWave();
@@ -188,6 +221,7 @@ export const useRobotron = create<RobotronState>()(
                         enemy.type === "spheroid" ? 1000 : 250;
           get().addScore(points);
           get().removeEnemy(id);
+          get().incrementKillCount();
         } else {
           set((state) => ({
             enemies: state.enemies.map((e) =>
@@ -309,6 +343,64 @@ export const useRobotron = create<RobotronState>()(
     },
 
     setPlayerInvincible: (invincible) => set({ playerInvincible: invincible }),
+    
+    addPowerUp: (powerUp) => set((state) => ({
+      powerUps: [...state.powerUps, { ...powerUp, id: `powerup-${powerUpIdCounter++}` }]
+    })),
+    
+    removePowerUp: (id) => set((state) => ({
+      powerUps: state.powerUps.filter((p) => p.id !== id)
+    })),
+    
+    collectPowerUp: (id) => {
+      const state = get();
+      const powerUp = state.powerUps.find((p) => p.id === id);
+      if (powerUp) {
+        get().removePowerUp(id);
+        const existingIndex = state.activePowerUps.findIndex(ap => ap.type === powerUp.type);
+        const newExpiry = Date.now() + POWER_UP_DURATION;
+        
+        if (existingIndex >= 0) {
+          set((state) => ({
+            activePowerUps: state.activePowerUps.map((ap, i) => 
+              i === existingIndex ? { ...ap, expiresAt: newExpiry } : ap
+            )
+          }));
+        } else {
+          set((state) => ({
+            activePowerUps: [...state.activePowerUps, { type: powerUp.type, expiresAt: newExpiry }]
+          }));
+        }
+      }
+    },
+    
+    updateActivePowerUps: () => {
+      const now = Date.now();
+      set((state) => ({
+        activePowerUps: state.activePowerUps.filter(ap => ap.expiresAt > now)
+      }));
+    },
+    
+    hasPowerUp: (type) => {
+      const { activePowerUps } = get();
+      return activePowerUps.some(ap => ap.type === type);
+    },
+    
+    incrementKillCount: () => {
+      const { killCount } = get();
+      const newCount = killCount + 1;
+      set({ killCount: newCount });
+      
+      if (newCount % 10 === 0) {
+        const types: PowerUpType[] = ["damage", "spread", "shield"];
+        const randomType = types[Math.floor(Math.random() * types.length)];
+        get().addPowerUp({
+          id: "",
+          position: getRandomPosition(),
+          type: randomType,
+        });
+      }
+    },
   }))
 );
 

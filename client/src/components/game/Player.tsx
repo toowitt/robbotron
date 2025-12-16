@@ -8,6 +8,7 @@ import { useAudio } from "@/lib/stores/useAudio";
 const PLAYER_SPEED = 6;
 const SHOOT_COOLDOWN = 0.1;
 const BULLET_SPEED = 25;
+const SPREAD_ANGLE = 0.25;
 
 export function Player() {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -22,6 +23,7 @@ export function Player() {
     phase,
     playerInvincible,
     addBullet,
+    hasPowerUp,
   } = useRobotron();
   
   const { playHit: playShoot } = useAudio();
@@ -79,15 +81,36 @@ export function Player() {
       if (currentTime - lastShootTime.current >= SHOOT_COOLDOWN) {
         lastShootTime.current = currentTime;
         
-        addBullet({
-          id: "",
-          position: { x: newX, y: newY },
-          velocity: { 
-            x: shootDir.x * BULLET_SPEED, 
-            y: shootDir.y * BULLET_SPEED 
-          },
-          isPlayer: true,
-        });
+        const hasSpread = hasPowerUp("spread");
+        
+        if (hasSpread) {
+          const angles = [-SPREAD_ANGLE, 0, SPREAD_ANGLE];
+          angles.forEach(angle => {
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const rotatedX = shootDir.x * cos - shootDir.y * sin;
+            const rotatedY = shootDir.x * sin + shootDir.y * cos;
+            addBullet({
+              id: "",
+              position: { x: newX, y: newY },
+              velocity: { 
+                x: rotatedX * BULLET_SPEED, 
+                y: rotatedY * BULLET_SPEED 
+              },
+              isPlayer: true,
+            });
+          });
+        } else {
+          addBullet({
+            id: "",
+            position: { x: newX, y: newY },
+            velocity: { 
+              x: shootDir.x * BULLET_SPEED, 
+              y: shootDir.y * BULLET_SPEED 
+            },
+            isPlayer: true,
+          });
+        }
         playShoot();
       }
     }
