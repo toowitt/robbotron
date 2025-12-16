@@ -54,7 +54,7 @@ function GameCanvas() {
       <Suspense fallback={null}>
         <Arena />
         
-        {phase === "playing" && (
+        {(phase === "playing" || phase === "countdown") && (
           <>
             <Player />
             <Enemies />
@@ -63,7 +63,7 @@ function GameCanvas() {
             <PowerUps />
             <Particles />
             <ScreenShake />
-            <CollisionManager />
+            {phase === "playing" && <CollisionManager />}
           </>
         )}
       </Suspense>

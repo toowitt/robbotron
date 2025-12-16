@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
-export type GamePhase = "menu" | "playing" | "paused" | "gameOver";
+export type GamePhase = "menu" | "countdown" | "playing" | "paused" | "gameOver";
 
 export interface Position {
   x: number;
@@ -46,6 +46,7 @@ export interface ActivePowerUp {
 
 interface RobotronState {
   phase: GamePhase;
+  countdownValue: number;
   score: number;
   highScore: number;
   lives: number;
@@ -126,6 +127,7 @@ const POWER_UP_DURATION = 8000;
 export const useRobotron = create<RobotronState>()(
   subscribeWithSelector((set, get) => ({
     phase: "menu",
+    countdownValue: 0,
     score: 0,
     highScore: parseInt(localStorage.getItem("robotronHighScore") || "0"),
     lives: 3,
@@ -148,7 +150,8 @@ export const useRobotron = create<RobotronState>()(
       humanIdCounter = 0;
       powerUpIdCounter = 0;
       set({
-        phase: "playing",
+        phase: "countdown",
+        countdownValue: 3,
         score: 0,
         lives: 3,
         wave: 1,
@@ -161,8 +164,18 @@ export const useRobotron = create<RobotronState>()(
         activePowerUps: [],
         killCount: 0,
       });
-      setTimeout(() => get().setPlayerInvincible(false), 2000);
       get().spawnWave();
+      
+      const countdownInterval = setInterval(() => {
+        const current = get().countdownValue;
+        if (current <= 1) {
+          clearInterval(countdownInterval);
+          set({ phase: "playing", countdownValue: 0 });
+          setTimeout(() => get().setPlayerInvincible(false), 2000);
+        } else {
+          set({ countdownValue: current - 1 });
+        }
+      }, 1000);
     },
     
     pauseGame: () => set({ phase: "paused" }),
@@ -269,12 +282,24 @@ export const useRobotron = create<RobotronState>()(
     nextWave: () => {
       const { wave } = get();
       set({ 
+        phase: "countdown",
+        countdownValue: 3,
         wave: wave + 1, 
         bullets: [],
         playerInvincible: true 
       });
-      setTimeout(() => get().setPlayerInvincible(false), 2000);
       get().spawnWave();
+      
+      const countdownInterval = setInterval(() => {
+        const current = get().countdownValue;
+        if (current <= 1) {
+          clearInterval(countdownInterval);
+          set({ phase: "playing", countdownValue: 0 });
+          setTimeout(() => get().setPlayerInvincible(false), 2000);
+        } else {
+          set({ countdownValue: current - 1 });
+        }
+      }, 1000);
     },
     
     spawnWave: () => {

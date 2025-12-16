@@ -8,10 +8,28 @@ const POWER_UP_LABELS: Record<PowerUpType, { label: string; color: string }> = {
 };
 
 export function GameUI() {
-  const { score, highScore, lives, wave, phase, activePowerUps } = useRobotron();
+  const { score, highScore, lives, wave, phase, activePowerUps, countdownValue } = useRobotron();
   const { isMuted, toggleMute } = useAudio();
 
   if (phase === "menu" || phase === "gameOver") return null;
+
+  if (phase === "countdown") {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="text-center">
+          <div className="text-cyan-400 text-4xl font-mono font-bold mb-4">
+            WAVE {wave}
+          </div>
+          <div className="text-white text-8xl font-mono font-bold animate-pulse">
+            {countdownValue}
+          </div>
+          <div className="text-yellow-400 text-2xl font-mono mt-4">
+            GET READY!
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="absolute top-0 left-0 right-0 p-4 pointer-events-none">
@@ -32,10 +50,8 @@ export function GameUI() {
         
         <div className="bg-black/80 border-2 border-green-500 rounded px-4 py-2">
           <div className="text-green-400 text-sm font-mono">LIVES</div>
-          <div className="text-green-400 text-2xl font-mono font-bold flex gap-1">
-            {Array.from({ length: lives }).map((_, i) => (
-              <span key={i}>■</span>
-            ))}
+          <div className="text-green-400 text-2xl font-mono font-bold">
+            {lives}
           </div>
         </div>
         
