@@ -11,7 +11,7 @@ const BULLET_SPEED = 25;
 const SPREAD_ANGLE = 0.25;
 
 export function Player() {
-  const meshRef = useRef<THREE.Mesh>(null);
+  const meshRef = useRef<THREE.Group>(null);
   const lastShootTime = useRef(0);
   const shootDirectionRef = useRef<Position>({ x: 0, y: 0 });
   
@@ -120,15 +120,39 @@ export function Player() {
     (Math.floor(Date.now() / 100) % 2 === 0 ? 0.3 : 1) : 1;
 
   return (
-    <mesh ref={meshRef} position={[playerPosition.x, playerPosition.y, 0]}>
-      <boxGeometry args={[0.6, 0.6, 0.3]} />
-      <meshStandardMaterial 
-        color="#00ff00" 
-        emissive="#00ff00"
-        emissiveIntensity={0.5}
-        transparent
-        opacity={blinkOpacity}
-      />
-    </mesh>
+    <group ref={meshRef} position={[playerPosition.x, playerPosition.y, 0]}>
+      <mesh position={[0, 0.15, 0]}>
+        <boxGeometry args={[0.25, 0.25, 0.2]} />
+        <meshStandardMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={0.5} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[0, -0.1, 0]}>
+        <boxGeometry args={[0.35, 0.3, 0.15]} />
+        <meshStandardMaterial color="#00cc00" emissive="#00cc00" emissiveIntensity={0.4} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[-0.25, 0, 0]}>
+        <boxGeometry args={[0.15, 0.08, 0.1]} />
+        <meshStandardMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={0.6} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[0.25, 0, 0]}>
+        <boxGeometry args={[0.15, 0.08, 0.1]} />
+        <meshStandardMaterial color="#00ff00" emissive="#00ff00" emissiveIntensity={0.6} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[-0.1, -0.35, 0]}>
+        <boxGeometry args={[0.1, 0.2, 0.1]} />
+        <meshStandardMaterial color="#008800" emissive="#008800" emissiveIntensity={0.3} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[0.1, -0.35, 0]}>
+        <boxGeometry args={[0.1, 0.2, 0.1]} />
+        <meshStandardMaterial color="#008800" emissive="#008800" emissiveIntensity={0.3} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[-0.08, 0.18, 0.1]}>
+        <sphereGeometry args={[0.04, 6, 6]} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} transparent opacity={blinkOpacity} />
+      </mesh>
+      <mesh position={[0.08, 0.18, 0.1]}>
+        <sphereGeometry args={[0.04, 6, 6]} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} transparent opacity={blinkOpacity} />
+      </mesh>
+    </group>
   );
 }

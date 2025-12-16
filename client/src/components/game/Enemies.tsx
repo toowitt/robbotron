@@ -1,4 +1,4 @@
-import { useRef, useMemo } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useRobotron, ARENA_BOUNDS, Enemy } from "@/lib/stores/useRobotron";
@@ -12,35 +12,160 @@ const ENEMY_COLORS = {
 
 const BULLET_SPEED = 15;
 
+function GruntFigure({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.12, 0]}>
+        <boxGeometry args={[0.18, 0.18, 0.15]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} />
+      </mesh>
+      <mesh position={[0, -0.08, 0]}>
+        <boxGeometry args={[0.25, 0.22, 0.12]} />
+        <meshStandardMaterial color="#aa0000" emissive="#aa0000" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh position={[-0.18, 0, 0]}>
+        <boxGeometry args={[0.1, 0.06, 0.08]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[0.18, 0, 0]}>
+        <boxGeometry args={[0.1, 0.06, 0.08]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[-0.06, -0.25, 0]}>
+        <boxGeometry args={[0.08, 0.14, 0.08]} />
+        <meshStandardMaterial color="#880000" emissive="#880000" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[0.06, -0.25, 0]}>
+        <boxGeometry args={[0.08, 0.14, 0.08]} />
+        <meshStandardMaterial color="#880000" emissive="#880000" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[-0.05, 0.14, 0.08]}>
+        <sphereGeometry args={[0.025, 5, 5]} />
+        <meshStandardMaterial color="#ffff00" emissive="#ffff00" emissiveIntensity={1} />
+      </mesh>
+      <mesh position={[0.05, 0.14, 0.08]}>
+        <sphereGeometry args={[0.025, 5, 5]} />
+        <meshStandardMaterial color="#ffff00" emissive="#ffff00" emissiveIntensity={1} />
+      </mesh>
+    </group>
+  );
+}
+
+function HulkFigure({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.2, 0]}>
+        <boxGeometry args={[0.3, 0.3, 0.25]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} />
+      </mesh>
+      <mesh position={[0, -0.15, 0]}>
+        <boxGeometry args={[0.5, 0.4, 0.2]} />
+        <meshStandardMaterial color="#cc00cc" emissive="#cc00cc" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh position={[-0.35, 0.05, 0]}>
+        <boxGeometry args={[0.2, 0.15, 0.15]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[0.35, 0.05, 0]}>
+        <boxGeometry args={[0.2, 0.15, 0.15]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[-0.12, -0.45, 0]}>
+        <boxGeometry args={[0.15, 0.2, 0.12]} />
+        <meshStandardMaterial color="#990099" emissive="#990099" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[0.12, -0.45, 0]}>
+        <boxGeometry args={[0.15, 0.2, 0.12]} />
+        <meshStandardMaterial color="#990099" emissive="#990099" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[-0.08, 0.24, 0.13]}>
+        <sphereGeometry args={[0.04, 5, 5]} />
+        <meshStandardMaterial color="#ff0000" emissive="#ff0000" emissiveIntensity={1} />
+      </mesh>
+      <mesh position={[0.08, 0.24, 0.13]}>
+        <sphereGeometry args={[0.04, 5, 5]} />
+        <meshStandardMaterial color="#ff0000" emissive="#ff0000" emissiveIntensity={1} />
+      </mesh>
+    </group>
+  );
+}
+
+function SpheroidFigure({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh>
+        <sphereGeometry args={[0.25, 10, 10]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[0, 0, 0.2]}>
+        <sphereGeometry args={[0.12, 8, 8]} />
+        <meshStandardMaterial color="#ffaa00" emissive="#ffaa00" emissiveIntensity={0.8} />
+      </mesh>
+      <mesh position={[-0.15, 0.15, 0.1]}>
+        <sphereGeometry args={[0.06, 6, 6]} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} />
+      </mesh>
+      <mesh position={[0.15, 0.15, 0.1]}>
+        <sphereGeometry args={[0.06, 6, 6]} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} />
+      </mesh>
+      <mesh position={[-0.22, -0.08, 0]}>
+        <sphereGeometry args={[0.08, 6, 6]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} />
+      </mesh>
+      <mesh position={[0.22, -0.08, 0]}>
+        <sphereGeometry args={[0.08, 6, 6]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+function EnforcerFigure({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.1, 0]}>
+        <coneGeometry args={[0.15, 0.2, 6]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[0, -0.1, 0]}>
+        <boxGeometry args={[0.25, 0.25, 0.12]} />
+        <meshStandardMaterial color="#009999" emissive="#009999" emissiveIntensity={0.3} />
+      </mesh>
+      <mesh position={[-0.18, -0.05, 0]}>
+        <boxGeometry args={[0.1, 0.08, 0.08]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.6} />
+      </mesh>
+      <mesh position={[0.18, -0.05, 0]}>
+        <boxGeometry args={[0.1, 0.08, 0.08]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.6} />
+      </mesh>
+      <mesh position={[-0.06, -0.28, 0]}>
+        <boxGeometry args={[0.06, 0.12, 0.06]} />
+        <meshStandardMaterial color="#006666" emissive="#006666" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[0.06, -0.28, 0]}>
+        <boxGeometry args={[0.06, 0.12, 0.06]} />
+        <meshStandardMaterial color="#006666" emissive="#006666" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[0, 0.05, 0.1]}>
+        <sphereGeometry args={[0.05, 6, 6]} />
+        <meshStandardMaterial color="#ff0000" emissive="#ff0000" emissiveIntensity={1} />
+      </mesh>
+    </group>
+  );
+}
+
 function EnemyMesh({ enemy }: { enemy: Enemy }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  
-  const geometry = useMemo(() => {
-    switch (enemy.type) {
-      case "hulk":
-        return <boxGeometry args={[0.8, 0.8, 0.4]} />;
-      case "spheroid":
-        return <sphereGeometry args={[0.35, 8, 8]} />;
-      case "enforcer":
-        return <coneGeometry args={[0.35, 0.7, 4]} />;
-      default:
-        return <boxGeometry args={[0.5, 0.5, 0.3]} />;
-    }
-  }, [enemy.type]);
+  const color = ENEMY_COLORS[enemy.type];
 
   return (
-    <mesh 
-      ref={meshRef} 
-      position={[enemy.position.x, enemy.position.y, 0]}
-      rotation={enemy.type === "enforcer" ? [0, 0, Math.PI] : [0, 0, 0]}
-    >
-      {geometry}
-      <meshStandardMaterial 
-        color={ENEMY_COLORS[enemy.type]}
-        emissive={ENEMY_COLORS[enemy.type]}
-        emissiveIntensity={0.3}
-      />
-    </mesh>
+    <group position={[enemy.position.x, enemy.position.y, 0]}>
+      {enemy.type === "grunt" && <GruntFigure color={color} />}
+      {enemy.type === "hulk" && <HulkFigure color={color} />}
+      {enemy.type === "spheroid" && <SpheroidFigure color={color} />}
+      {enemy.type === "enforcer" && <EnforcerFigure color={color} />}
+    </group>
   );
 }
 
