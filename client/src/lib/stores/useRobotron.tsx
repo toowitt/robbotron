@@ -271,11 +271,23 @@ export const useRobotron = create<RobotronState>()(
         get().gameOver();
       } else {
         set({ 
+          phase: "countdown",
+          countdownValue: 3,
           lives: lives - 1, 
           playerPosition: { x: 0, y: 0 },
           playerInvincible: true 
         });
-        setTimeout(() => get().setPlayerInvincible(false), 2000);
+        
+        const countdownInterval = setInterval(() => {
+          const current = get().countdownValue;
+          if (current <= 1) {
+            clearInterval(countdownInterval);
+            set({ phase: "playing", countdownValue: 0 });
+            setTimeout(() => get().setPlayerInvincible(false), 2000);
+          } else {
+            set({ countdownValue: current - 1 });
+          }
+        }, 1000);
       }
     },
     
