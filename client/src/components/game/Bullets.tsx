@@ -1,6 +1,5 @@
 import { useFrame } from "@react-three/fiber";
 import { useRobotron, ARENA_BOUNDS } from "@/lib/stores/useRobotron";
-import { useAudio } from "@/lib/stores/useAudio";
 import { useParticles } from "./Particles";
 import { useScreenShake } from "./ScreenShake";
 
@@ -23,7 +22,6 @@ export function Bullets() {
     hasPowerUp,
   } = useRobotron();
   
-  const { playSuccess } = useAudio();
   const { addExplosion, addImpact } = useParticles();
   const { triggerShake } = useScreenShake();
 
@@ -32,8 +30,10 @@ export function Bullets() {
 
     updateBullets(delta);
 
-    const currentBullets = useRobotron.getState().bullets;
-    const currentEnemies = useRobotron.getState().enemies;
+    const { bullets: currentBullets, enemies: currentEnemies } =
+      useRobotron.getState();
+    // Destructuring from useRobotron() can lead to stale state in useFrame.
+    // It's safer to get the latest state directly from the store.
 
     for (const bullet of currentBullets) {
       if (bullet.isPlayer) {
@@ -60,7 +60,6 @@ export function Bullets() {
             }
             
             damageEnemy(enemy.id, damage);
-            playSuccess();
             break;
           }
         }

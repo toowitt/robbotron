@@ -6,12 +6,6 @@ import { useAudio } from "@/lib/stores/useAudio";
 
 const PLAYER_COLLECT_RADIUS = 0.8;
 
-const POWER_UP_COLORS: Record<string, string> = {
-  damage: "#ff6600",
-  spread: "#00ffff",
-  shield: "#ffff00",
-};
-
 function DamagePowerUp({ position }: { position: [number, number, number] }) {
   const groupRef = useRef<THREE.Group>(null);
   
@@ -133,6 +127,8 @@ export function PowerUps() {
     if (phase !== "playing") return;
 
     updateActivePowerUps();
+
+    const playerPosition = useRobotron.getState().playerPosition;
 
     for (const powerUp of powerUps) {
       const dx = powerUp.position.x - playerPosition.x;

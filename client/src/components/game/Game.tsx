@@ -12,6 +12,7 @@ import { Arena } from "./Arena";
 import { CollisionManager } from "./CollisionManager";
 import { GameUI } from "./GameUI";
 import { MenuScreen } from "./MenuScreen";
+import { HelpScreen } from "../../../../HelpScreen";
 import { GameOverScreen } from "./GameOverScreen";
 import { SoundManager } from "./SoundManager";
 import { useRobotron } from "@/lib/stores/useRobotron";
@@ -26,6 +27,8 @@ const controls = [
   { name: "shootLeft", keys: ["ArrowLeft"] },
   { name: "shootRight", keys: ["ArrowRight"] },
   { name: "start", keys: ["Space", "Enter"] },
+  { name: "pause", keys: ["KeyP"] },
+  { name: "help", keys: ["KeyH"] },
 ];
 
 function GameCanvas() {
@@ -54,7 +57,7 @@ function GameCanvas() {
       <Suspense fallback={null}>
         <Arena />
         
-        {(phase === "playing" || phase === "countdown") && (
+        {(phase === "playing" || phase === "countdown" || phase === "help" || phase === "paused") && (
           <>
             <Player />
             <Enemies />
@@ -72,19 +75,31 @@ function GameCanvas() {
 }
 
 export function Game() {
-  const { phase, startGame } = useRobotron();
+  const { phase, startGame, setPhase } = useRobotron();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.code === "Space" || e.code === "Enter") && 
           (phase === "menu" || phase === "gameOver")) {
         startGame();
+      } else if (e.code === "KeyH") {
+        if (phase === "playing") {
+          setPhase("help");
+        } else if (phase === "help") {
+          setPhase("playing");
+        }
+      } else if (e.code === "KeyP") {
+        if (phase === "playing") {
+          setPhase("paused");
+        } else if (phase === "paused") {
+          setPhase("playing");
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [phase, startGame]);
+  }, [phase, startGame, setPhase]);
 
   return (
     <KeyboardControls map={controls}>
@@ -92,6 +107,7 @@ export function Game() {
         <GameCanvas />
         <GameUI />
         <MenuScreen />
+        {phase === "help" && <HelpScreen />}
         <GameOverScreen />
         <SoundManager />
       </div>

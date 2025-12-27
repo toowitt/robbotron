@@ -1,7 +1,13 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
-export type GamePhase = "menu" | "countdown" | "playing" | "paused" | "gameOver";
+export type GamePhase =
+  | "menu"
+  | "countdown"
+  | "playing"
+  | "help"
+  | "paused"
+  | "gameOver";
 
 export interface Position {
   x: number;
@@ -293,15 +299,15 @@ export const useRobotron = create<RobotronState>()(
     
     nextWave: () => {
       const { wave } = get();
-      set({ 
+      set({
         phase: "countdown",
         countdownValue: 3,
-        wave: wave + 1, 
+        wave: wave + 1,
         bullets: [],
-        playerInvincible: true 
+        playerInvincible: true,
       });
       get().spawnWave();
-      
+
       const countdownInterval = setInterval(() => {
         const current = get().countdownValue;
         if (current <= 1) {
@@ -317,6 +323,7 @@ export const useRobotron = create<RobotronState>()(
     spawnWave: () => {
       const { wave } = get();
       const speedMultiplier = 0.6 + (wave - 1) * 0.15;
+      const humanSpeed = Math.min(0.25 + (wave - 1) * 0.06, 0.6);
       
       const gruntCount = 3 + wave * 2;
       const hulkCount = wave >= 2 ? Math.floor((wave - 1) / 2) : 0;
@@ -374,8 +381,8 @@ export const useRobotron = create<RobotronState>()(
           position: getRandomPosition(),
           type: types[Math.floor(Math.random() * types.length)],
           velocity: {
-            x: (Math.random() - 0.5) * 0.3 * speedMultiplier,
-            y: (Math.random() - 0.5) * 0.3 * speedMultiplier,
+            x: (Math.random() - 0.5) * humanSpeed,
+            y: (Math.random() - 0.5) * humanSpeed,
           },
         });
       }

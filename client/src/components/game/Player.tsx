@@ -33,7 +33,7 @@ export function Player() {
       meshRef.current.position.x = playerPosition.x;
       meshRef.current.position.y = playerPosition.y;
     }
-  }, []);
+  }, [playerPosition, playShoot, meshRef]);
 
   useFrame((state, delta) => {
     if (phase !== "playing" || !meshRef.current) return;

@@ -1,8 +1,8 @@
-# Robotron 2084 Clone - Game Design Document
+# ROBBOTRON 2025 - Game Design Document
 
 ## Overview
 
-This is a browser-based clone of the classic arcade game Robotron 2084, featuring twin-stick shooter mechanics where players must survive waves of robot enemies while rescuing human family members.
+This is a browser-based update of the classic arcade game Robotron, now titled ROBBOTRON 2025, featuring twin-stick shooter mechanics where players must survive waves of robot enemies while rescuing human family members.
 
 ## Gameplay
 
@@ -15,6 +15,7 @@ This is a browser-based clone of the classic arcade game Robotron 2084, featurin
 - **WASD**: Move the player in 8 directions
 - **Arrow Keys**: Shoot in 8 directions (can shoot while moving)
 - **Space/Enter**: Start game from menu or after game over
+- **H**: Toggle Help Screen (pauses game)
 
 ### Scoring System
 - **Grunt**: 100 points
@@ -104,7 +105,7 @@ Power-ups spawn every 10 enemy kills and last for 8 seconds.
 
 #### Game State (useRobotron.tsx)
 Central Zustand store managing:
-- Game phase (menu, countdown, playing, paused, gameOver)
+- Game phase (menu, countdown, playing, paused, help, gameOver)
 - Player position and invincibility
 - All entities (enemies, bullets, humans, power-ups)
 - Score, lives, wave tracking
@@ -139,7 +140,7 @@ Central Zustand store managing:
 
 ### Game Loop
 1. `useFrame` hook drives updates at 60fps
-2. Player input processed via Drei KeyboardControls
+2. Player input processed via Drei `KeyboardControls`
 3. Enemy positions updated based on player location
 4. Collision detection runs each frame
 5. UI updates reactively via Zustand subscriptions
@@ -170,6 +171,15 @@ All characters are composed of multiple geometric shapes:
 - High score (top right)
 - Active power-up timers (bottom left)
 - Mute toggle (bottom right)
+- **Help Screen**: An overlay that appears when the 'H' key is pressed. It pauses the game and displays:
+  - Game objective
+  - Controls (WASD, Arrows)
+  - Enemy types and points
+  - Power-up descriptions
+
+### Audio
+
+### Sound Effects
 
 ## Audio
 
@@ -200,6 +210,7 @@ client/src/
 │   ├── GameUI.tsx        # HUD overlay
 │   ├── MenuScreen.tsx    # Start menu
 │   ├── GameOverScreen.tsx    # End screen
+│   ├── HelpScreen.tsx      # Help overlay
 │   └── SoundManager.tsx  # Audio handling
 ├── lib/stores/
 │   ├── useRobotron.tsx   # Main game state

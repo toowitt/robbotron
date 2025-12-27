@@ -23,6 +23,7 @@ export function CollisionManager() {
     if (phase !== "playing") return;
 
     const hasShield = hasPowerUp("shield");
+    const playerPosition = useRobotron.getState().playerPosition;
     
     if (!playerInvincible && !hasShield) {
       for (const enemy of enemies) {

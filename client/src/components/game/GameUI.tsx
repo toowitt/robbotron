@@ -1,95 +1,162 @@
-import { useRobotron, PowerUpType } from "@/lib/stores/useRobotron";
-import { useAudio } from "@/lib/stores/useAudio";
+import { useRobotron } from "@/lib/stores/useRobotron";
 
-const POWER_UP_LABELS: Record<PowerUpType, { label: string; color: string }> = {
-  damage: { label: "DMG", color: "#ff6600" },
-  spread: { label: "SPR", color: "#00ffff" },
-  shield: { label: "SHD", color: "#ffff00" },
-};
+const SvgFrame = ({ children }: { children: React.ReactNode }) => (
+  <svg width="36" height="22" viewBox="0 0 44 28" className="shrink-0">
+    <rect x="1" y="1" width="42" height="26" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" />
+    {children}
+  </svg>
+);
 
-export function GameUI() {
-  const { score, highScore, lives, wave, phase, activePowerUps, countdownValue } = useRobotron();
-  const { isMuted, toggleMute } = useAudio();
+const GruntIcon = () => (
+  <SvgFrame>
+    <rect x="11" y="8" width="22" height="10" rx="2" fill="#aa0000" stroke="#ff0000" strokeWidth="2" />
+    <rect x="14" y="6" width="16" height="6" rx="1" fill="#ff0000" />
+    <circle cx="18" cy="10" r="2" fill="#ffff00" />
+    <circle cx="26" cy="10" r="2" fill="#ffff00" />
+    <rect x="12" y="18" width="6" height="6" fill="#880000" />
+    <rect x="26" y="18" width="6" height="6" fill="#880000" />
+  </SvgFrame>
+);
 
-  if (phase === "menu" || phase === "gameOver") return null;
+const HulkIcon = () => (
+  <SvgFrame>
+    <rect x="8" y="7" width="28" height="12" rx="2" fill="#cc00cc" stroke="#ff00ff" strokeWidth="2" />
+    <rect x="10" y="5" width="24" height="6" rx="1" fill="#ff00ff" />
+    <circle cx="18" cy="11" r="2.3" fill="#ff0000" />
+    <circle cx="26" cy="11" r="2.3" fill="#ff0000" />
+    <rect x="6" y="12" width="6" height="10" rx="1" fill="#990099" />
+    <rect x="32" y="12" width="6" height="10" rx="1" fill="#990099" />
+  </SvgFrame>
+);
 
-  if (phase === "countdown") {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="text-center">
-          <div className="text-cyan-400 text-4xl font-mono font-bold mb-4">
-            WAVE {wave}
-          </div>
-          <div className="text-white text-8xl font-mono font-bold animate-pulse">
-            {countdownValue}
-          </div>
-          <div className="text-yellow-400 text-2xl font-mono mt-4">
-            GET READY!
-          </div>
-        </div>
-      </div>
-    );
+const SpheroidIcon = () => (
+  <SvgFrame>
+    <circle cx="22" cy="14" r="9" fill="#ffaa00" stroke="#ffdd55" strokeWidth="2" />
+    <circle cx="22" cy="14" r="5" fill="#ff8800" />
+    <circle cx="18" cy="11" r="2.2" fill="#ffffff" />
+    <circle cx="26" cy="11" r="2.2" fill="#ffffff" />
+    <circle cx="15" cy="17" r="3" fill="#ffaa00" opacity="0.7" />
+    <circle cx="29" cy="17" r="3" fill="#ffaa00" opacity="0.7" />
+  </SvgFrame>
+);
+
+const EnforcerIcon = () => (
+  <SvgFrame>
+    <polygon points="22,5 28,13 16,13" fill="#00ffff" stroke="#00ffff" strokeWidth="1.5" />
+    <rect x="12" y="13" width="20" height="8" rx="2" fill="#009999" />
+    <rect x="10" y="15" width="6" height="6" rx="1" fill="#00cccc" />
+    <rect x="28" y="15" width="6" height="6" rx="1" fill="#00cccc" />
+    <circle cx="22" cy="12" r="3" fill="#ff0000" />
+  </SvgFrame>
+);
+
+const DamageIcon = () => (
+  <SvgFrame>
+    <rect x="8" y="12" width="28" height="4" rx="1" fill="#ff6600" />
+    <rect x="20" y="4" width="4" height="20" rx="1" fill="#ff6600" />
+    <circle cx="22" cy="14" r="10" stroke="#ff3300" strokeWidth="2" fill="none" />
+  </SvgFrame>
+);
+
+const SpreadIcon = () => (
+  <SvgFrame>
+    <polygon points="10,18 16,8 22,18" fill="#00ffff" />
+    <polygon points="16,18 22,8 28,18" fill="#00ffff" opacity="0.8" />
+    <polygon points="22,18 28,8 34,18" fill="#00ffff" opacity="0.6" />
+    <circle cx="22" cy="20" r="6" fill="#006688" opacity="0.5" />
+  </SvgFrame>
+);
+
+const ShieldIcon = () => (
+  <SvgFrame>
+    <polygon points="22,5 32,10 22,23 12,10" fill="#ffff00" stroke="#ffaa00" strokeWidth="2" />
+    <polygon points="22,9 28,12 22,20 16,12" fill="#ffaa00" opacity="0.9" />
+    <polygon points="22,12 25,13.5 22,17 19,13.5" fill="#ff6600" opacity="0.8" />
+  </SvgFrame>
+);
+
+export const GameUI = () => {
+  const { phase, score, lives, wave, countdownValue } = useRobotron();
+
+  const enemyLegend = [
+    { name: "Grunt", detail: "Chases", Icon: GruntIcon },
+    { name: "Hulk", detail: "Tank", Icon: HulkIcon },
+    { name: "Spheroid", detail: "Spawns", Icon: SpheroidIcon },
+    { name: "Enforcer", detail: "Shoots", Icon: EnforcerIcon },
+  ];
+  const powerUpLegend = [
+    { name: "Damage", detail: "Double damage", Icon: DamageIcon },
+    { name: "Spread", detail: "3-way shot", Icon: SpreadIcon },
+    { name: "Shield", detail: "Blocks 1 hit", Icon: ShieldIcon },
+  ];
+
+  if (phase !== "playing" && phase !== "countdown" && phase !== "paused") {
+    return null;
   }
 
   return (
-    <div className="absolute top-0 left-0 right-0 p-4 pointer-events-none">
-      <div className="flex justify-between items-start max-w-4xl mx-auto">
-        <div className="bg-black/80 border-2 border-cyan-500 rounded px-4 py-2">
-          <div className="text-cyan-400 text-sm font-mono">SCORE</div>
-          <div className="text-white text-2xl font-mono font-bold">
-            {score.toLocaleString()}
+    <div className="pointer-events-none absolute inset-0 select-none text-2xl text-white">
+      {/* Score */}
+      <div className="absolute left-8 top-8">
+        <p>SCORE</p>
+        <p>{score}</p>
+      </div>
+
+      {/* Wave */}
+      <div className="absolute left-1/2 top-8 -translate-x-1/2 text-center">
+        <p>WAVE</p>
+        <p>{wave}</p>
+      </div>
+      {phase === "countdown" && (
+        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+          <div className="text-7xl font-bold text-yellow-300 drop-shadow-[0_0_12px_rgba(255,255,0,0.6)]">
+            {countdownValue}
+          </div>
+          <div className="mt-2 text-lg uppercase tracking-[0.2em] text-white/70">
+            Get Ready
           </div>
         </div>
-        
-        <div className="bg-black/80 border-2 border-purple-500 rounded px-4 py-2">
-          <div className="text-purple-400 text-sm font-mono">WAVE</div>
-          <div className="text-white text-2xl font-mono font-bold">
-            {wave}
+      )}
+
+      {/* Legends */}
+      <div className="pointer-events-none absolute inset-x-2 top-14 flex justify-center">
+        <div className="w-full max-w-4xl rounded-md border border-white/15 bg-black/70 px-4 py-2 text-[11px] shadow-lg shadow-black/30 backdrop-blur-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="text-white/70 uppercase tracking-wide">Enemies</span>
+            {enemyLegend.map((enemy) => (
+              <div
+                key={enemy.name}
+                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2 py-1"
+              >
+                <enemy.Icon />
+                <span className="uppercase tracking-wide">
+                  {enemy.name} <span className="text-white/60">· {enemy.detail}</span>
+                </span>
+              </div>
+            ))}
           </div>
-        </div>
-        
-        <div className="bg-black/80 border-2 border-green-500 rounded px-4 py-2">
-          <div className="text-green-400 text-sm font-mono">LIVES</div>
-          <div className="text-green-400 text-2xl font-mono font-bold">
-            {lives}
-          </div>
-        </div>
-        
-        <div className="bg-black/80 border-2 border-yellow-500 rounded px-4 py-2">
-          <div className="text-yellow-400 text-sm font-mono">HIGH</div>
-          <div className="text-white text-2xl font-mono font-bold">
-            {highScore.toLocaleString()}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="text-white/70 uppercase tracking-wide">Power-ups</span>
+            {powerUpLegend.map((powerUp) => (
+              <div
+                key={powerUp.name}
+                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2 py-1"
+              >
+                <powerUp.Icon />
+                <span className="uppercase tracking-wide">
+                  {powerUp.name} <span className="text-white/60">· {powerUp.detail}</span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
-      
-      {activePowerUps.length > 0 && (
-        <div className="absolute bottom-16 left-4 flex flex-col gap-2">
-          {activePowerUps.map((ap) => {
-            const info = POWER_UP_LABELS[ap.type];
-            const remainingMs = Math.max(0, ap.expiresAt - Date.now());
-            const remainingSec = Math.ceil(remainingMs / 1000);
-            return (
-              <div 
-                key={ap.type}
-                className="bg-black/80 border-2 rounded px-3 py-1 font-mono text-sm"
-                style={{ borderColor: info.color, color: info.color }}
-              >
-                {info.label}: {remainingSec}s
-              </div>
-            );
-          })}
-        </div>
-      )}
-      
-      <div className="absolute bottom-4 right-4 pointer-events-auto">
-        <button
-          onClick={toggleMute}
-          className="bg-black/80 border-2 border-white/50 rounded px-3 py-1 text-white font-mono text-sm hover:bg-white/10"
-        >
-          {isMuted ? "🔇 MUTED" : "🔊 SOUND"}
-        </button>
+
+      {/* Lives */}
+      <div className="absolute right-8 top-8 text-right">
+        <p>LIVES</p>
+        <p>{lives}</p>
       </div>
     </div>
   );
-}
+};

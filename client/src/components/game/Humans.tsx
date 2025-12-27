@@ -1,4 +1,3 @@
-import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useRobotron, ARENA_BOUNDS, Human } from "@/lib/stores/useRobotron";
@@ -13,17 +12,61 @@ const HUMAN_COLORS = {
 const RESCUE_RADIUS = 0.8;
 
 function HumanMesh({ human }: { human: Human }) {
+  const color = HUMAN_COLORS[human.type];
+
   return (
-    <mesh position={[human.position.x, human.position.y, 0]}>
-      <capsuleGeometry args={[0.15, 0.3, 4, 8]} />
-      <meshStandardMaterial 
-        color={HUMAN_COLORS[human.type]}
-        emissive={HUMAN_COLORS[human.type]}
-        emissiveIntensity={0.2}
-      />
-    </mesh>
+    <group position={[human.position.x, human.position.y, 0]}>
+      {/* Legs */}
+      <mesh position={[-0.08, -0.25, 0]}>
+        <boxGeometry args={[0.08, 0.2, 0.08]} />
+        <meshStandardMaterial color="#444" />
+      </mesh>
+      <mesh position={[0.08, -0.25, 0]}>
+        <boxGeometry args={[0.08, 0.2, 0.08]} />
+        <meshStandardMaterial color="#444" />
+      </mesh>
+
+      {/* Body */}
+      <mesh position={[0, -0.05, 0]}>
+        <boxGeometry args={[0.26, 0.28, 0.12]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.3} />
+      </mesh>
+
+      {/* Arms */}
+      <mesh position={[-0.2, -0.05, 0]}>
+        <boxGeometry args={[0.12, 0.18, 0.08]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[0.2, -0.05, 0]}>
+        <boxGeometry args={[0.12, 0.18, 0.08]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.2} />
+      </mesh>
+
+      {/* Head */}
+      <mesh position={[0, 0.2, 0]}>
+        <boxGeometry args={[0.18, 0.18, 0.12]} />
+        <meshStandardMaterial color="#ffe0bd" />
+      </mesh>
+
+      {/* Eyes */}
+      <mesh position={[-0.04, 0.22, 0.1]}>
+        <sphereGeometry args={[0.025, 6, 6]} />
+        <meshStandardMaterial color="#000000" />
+      </mesh>
+      <mesh position={[0.04, 0.22, 0.1]}>
+        <sphereGeometry args={[0.025, 6, 6]} />
+        <meshStandardMaterial color="#000000" />
+      </mesh>
+
+      {/* Hair accent */}
+      <mesh position={[0, 0.28, 0]}>
+        <boxGeometry args={[0.2, 0.06, 0.12]} />
+        <meshStandardMaterial color={human.type === "kid" ? "#ffcc66" : "#663300"} />
+      </mesh>
+    </group>
   );
 }
+
 
 export function Humans() {
   const { 
@@ -33,6 +76,7 @@ export function Humans() {
     phase,
     rescueHuman,
     removeHuman,
+    wave,
   } = useRobotron();
   
   const { playSuccess } = useAudio();
@@ -40,7 +84,11 @@ export function Humans() {
   useFrame((_, delta) => {
     if (phase !== "playing") return;
 
+    const currentWave = useRobotron.getState().wave;
+    const humanSpeedMult = Math.min(0.6 + (currentWave - 1) * 0.2, 1.6);
+
     useRobotron.setState((prev) => {
+      const { enemies } = prev;
       const updatedHumans = prev.humans.map((human) => {
         let newVelX = human.velocity.x;
         let newVelY = human.velocity.y;
@@ -60,11 +108,12 @@ export function Humans() {
         newVelY *= 0.98;
 
         if (Math.random() < 0.01) {
-          newVelX += (Math.random() - 0.5) * 0.2;
-          newVelY += (Math.random() - 0.5) * 0.2;
+          const jitter = 0.2 * humanSpeedMult;
+          newVelX += (Math.random() - 0.5) * jitter;
+          newVelY += (Math.random() - 0.5) * jitter;
         }
 
-        const maxSpeed = 1.5;
+        const maxSpeed = Math.min(0.9 * humanSpeedMult, 1.6);
         const speed = Math.sqrt(newVelX * newVelX + newVelY * newVelY);
         if (speed > maxSpeed) {
           newVelX = (newVelX / speed) * maxSpeed;
@@ -98,6 +147,7 @@ export function Humans() {
 
     const currentHumans = useRobotron.getState().humans;
     const currentEnemies = useRobotron.getState().enemies;
+    const playerPosition = useRobotron.getState().playerPosition;
 
     for (const human of currentHumans) {
       const dx = playerPosition.x - human.position.x;

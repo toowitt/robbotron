@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useRobotron, ARENA_BOUNDS, Enemy } from "@/lib/stores/useRobotron";
@@ -170,8 +169,6 @@ function EnemyMesh({ enemy }: { enemy: Enemy }) {
 }
 
 export function Enemies() {
-  const lastUpdateRef = useRef(0);
-  
   const { 
     enemies, 
     playerPosition, 
@@ -186,6 +183,7 @@ export function Enemies() {
     const currentTime = state.clock.elapsedTime;
     
     useRobotron.setState((prev) => {
+      const { playerPosition, addBullet } = prev;
       const updatedEnemies = prev.enemies.map((enemy) => {
         const dirToPlayer = {
           x: playerPosition.x - enemy.position.x,
