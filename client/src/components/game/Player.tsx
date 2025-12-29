@@ -52,8 +52,23 @@ export function Player() {
       movement.y /= length;
     }
 
-    let newX = playerPosition.x + movement.x * PLAYER_SPEED * delta;
-    let newY = playerPosition.y + movement.y * PLAYER_SPEED * delta;
+    const enemies = useRobotron.getState().enemies;
+    let slowFactor = 1;
+    for (const enemy of enemies) {
+      if (enemy.type === "controller") {
+        const dx = enemy.position.x - playerPosition.x;
+        const dy = enemy.position.y - playerPosition.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const radius = enemy.radius || 1.6;
+        if (dist < radius + 0.5) {
+          slowFactor = 0.55;
+          break;
+        }
+      }
+    }
+
+    let newX = playerPosition.x + movement.x * PLAYER_SPEED * slowFactor * delta;
+    let newY = playerPosition.y + movement.y * PLAYER_SPEED * slowFactor * delta;
     
     const halfWidth = ARENA_BOUNDS.width / 2 - 0.5;
     const halfHeight = ARENA_BOUNDS.height / 2 - 0.5;

@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRobotron } from "@/lib/stores/useRobotron";
 import { useAudio } from "@/lib/stores/useAudio";
 import { useScreenShake } from "./ScreenShake";
+import { useParticles } from "./Particles";
 
 const PLAYER_RADIUS = 0.3;
 
@@ -18,6 +19,7 @@ export function CollisionManager() {
   
   const { playHit } = useAudio();
   const { triggerShake } = useScreenShake();
+  const { addExplosion } = useParticles();
 
   useFrame(() => {
     if (phase !== "playing") return;
@@ -31,12 +33,13 @@ export function CollisionManager() {
         const dy = enemy.position.y - playerPosition.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         
-        const enemyRadius = enemy.type === "hulk" ? 0.5 : 0.35;
+        const enemyRadius = enemy.radius ?? (enemy.type === "hulk" ? 0.5 : enemy.type === "controller" ? 0.6 : 0.35);
         
         if (dist < PLAYER_RADIUS + enemyRadius) {
           loseLife();
           playHit();
-          triggerShake(0.8, 0.25);
+          addExplosion(playerPosition.x, playerPosition.y, "#ff5555", 24);
+          triggerShake(1, 0.3);
           break;
         }
       }

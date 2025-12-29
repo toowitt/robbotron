@@ -24,10 +24,11 @@ export interface Bullet {
 export interface Enemy {
   id: string;
   position: Position;
-  type: "grunt" | "hulk" | "spheroid" | "enforcer";
+  type: "grunt" | "hulk" | "spheroid" | "enforcer" | "controller";
   health: number;
   speed: number;
   lastShot?: number;
+  radius?: number;
 }
 
 export interface Human {
@@ -55,6 +56,7 @@ interface RobotronState {
   countdownValue: number;
   score: number;
   highScore: number;
+  lastRiskMultiplier: number;
   lives: number;
   wave: number;
   playerPosition: Position;
@@ -103,6 +105,32 @@ interface RobotronState {
   incrementKillCount: () => void;
 }
 
+const computeRiskMultiplier = (state: RobotronState): number => {
+  const { enemies, playerPosition, lives, wave } = state;
+  const nearby = enemies.filter((e) => {
+    const dx = e.position.x - playerPosition.x;
+    const dy = e.position.y - playerPosition.y;
+    return Math.sqrt(dx * dx + dy * dy) < 4.5;
+  }).length;
+  const wavePressure = Math.min(0.2 + (wave - 1) * 0.05, 0.6);
+  const lifePressure = Math.max(0, 3 - lives) * 0.25;
+  const proximity = Math.min(nearby * 0.12, 1);
+  const controllerBonus = enemies.some((e) => {
+    const dx = e.position.x - playerPosition.x;
+    const dy = e.position.y - playerPosition.y;
+    return (
+      e.type === "controller" &&
+      Math.sqrt(dx * dx + dy * dy) < (e.radius || 1.6) + 1
+    );
+  })
+    ? 0.3
+    : 0;
+
+  return parseFloat(
+    Math.min(1 + wavePressure + lifePressure + proximity + controllerBonus, 3).toFixed(2),
+  );
+};
+
 const ARENA_WIDTH = 20;
 const ARENA_HEIGHT = 14;
 
@@ -136,6 +164,7 @@ export const useRobotron = create<RobotronState>()(
     countdownValue: 0,
     score: 0,
     highScore: parseInt(localStorage.getItem("robotronHighScore") || "0"),
+    lastRiskMultiplier: 1,
     lives: 3,
     wave: 1,
     playerPosition: { x: 0, y: 0 },
@@ -159,6 +188,7 @@ export const useRobotron = create<RobotronState>()(
         phase: "countdown",
         countdownValue: 3,
         score: 0,
+        lastRiskMultiplier: 1,
         lives: 3,
         wave: 1,
         playerPosition: { x: 0, y: 0 },
@@ -235,10 +265,11 @@ export const useRobotron = create<RobotronState>()(
       const enemy = state.enemies.find((e) => e.id === id);
       if (enemy) {
         if (enemy.health <= damage) {
-          const points = enemy.type === "grunt" ? 100 : 
+          const basePoints = enemy.type === "grunt" ? 100 : 
                         enemy.type === "hulk" ? 500 :
-                        enemy.type === "spheroid" ? 1000 : 250;
-          get().addScore(points);
+                        enemy.type === "spheroid" ? 1000 :
+                        enemy.type === "controller" ? 800 : 250;
+          get().addScore(basePoints);
           get().removeEnemy(id);
           get().incrementKillCount();
         } else {
@@ -267,7 +298,15 @@ export const useRobotron = create<RobotronState>()(
       get().removeHuman(id);
     },
 
-    addScore: (points) => set((state) => ({ score: state.score + points })),
+    addScore: (points) => {
+      const current = get();
+      const risk = computeRiskMultiplier(current);
+      const total = Math.round(points * risk);
+      set((state) => ({
+        score: state.score + total,
+        lastRiskMultiplier: risk,
+      }));
+    },
     
     loseLife: () => {
       const { lives, playerInvincible } = get();
@@ -324,6 +363,7 @@ export const useRobotron = create<RobotronState>()(
       const { wave } = get();
       const speedMultiplier = 0.6 + (wave - 1) * 0.15;
       const humanSpeed = Math.min(0.25 + (wave - 1) * 0.06, 0.6);
+      const controllerChance = wave >= 5 ? 0.35 : 0.15;
       
       const gruntCount = 3 + wave * 2;
       const hulkCount = wave >= 2 ? Math.floor((wave - 1) / 2) : 0;
@@ -370,6 +410,19 @@ export const useRobotron = create<RobotronState>()(
           type: "enforcer",
           health: 1,
           speed: 0.8 * speedMultiplier,
+          lastShot: 0,
+        });
+      }
+
+      // Space controller: holds territory and pulses slow zones
+      if (Math.random() < controllerChance) {
+        get().addEnemy({
+          id: "",
+          position: getRandomPosition(),
+          type: "controller",
+          health: 3,
+          speed: 0.4 * speedMultiplier,
+          radius: 1.6,
           lastShot: 0,
         });
       }

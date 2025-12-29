@@ -50,6 +50,14 @@ const EnforcerIcon = () => (
   </SvgFrame>
 );
 
+const ControllerIcon = () => (
+  <SvgFrame>
+    <circle cx="22" cy="14" r="8" fill="#ffaaee" stroke="#ff66ff" strokeWidth="2" />
+    <circle cx="22" cy="14" r="4" fill="#ffffff" />
+    <circle cx="22" cy="14" r="11" stroke="#ff66ff" strokeWidth="2" fill="none" />
+  </SvgFrame>
+);
+
 const DamageIcon = () => (
   <SvgFrame>
     <rect x="8" y="12" width="28" height="4" rx="1" fill="#ff6600" />
@@ -76,13 +84,20 @@ const ShieldIcon = () => (
 );
 
 export const GameUI = () => {
-  const { phase, score, lives, wave, countdownValue } = useRobotron();
+  const { phase, score, lives, wave, countdownValue, lastRiskMultiplier } = useRobotron();
+  const riskColor =
+    lastRiskMultiplier >= 2.5
+      ? "#ff4444"
+      : lastRiskMultiplier >= 1.8
+      ? "#ffaa00"
+      : "#66ff99";
 
   const enemyLegend = [
     { name: "Grunt", detail: "Chases", Icon: GruntIcon },
     { name: "Hulk", detail: "Tank", Icon: HulkIcon },
     { name: "Spheroid", detail: "Spawns", Icon: SpheroidIcon },
     { name: "Enforcer", detail: "Shoots", Icon: EnforcerIcon },
+    { name: "Controller", detail: "Controls space", Icon: ControllerIcon },
   ];
   const powerUpLegend = [
     { name: "Damage", detail: "Double damage", Icon: DamageIcon },
@@ -100,6 +115,15 @@ export const GameUI = () => {
       <div className="absolute left-8 top-8">
         <p>SCORE</p>
         <p>{score}</p>
+        <div className="mt-1 text-sm text-white/70">
+          Risk x
+          <span
+            className="ml-1 font-semibold"
+            style={{ color: riskColor, textShadow: `0 0 10px ${riskColor}` }}
+          >
+            {lastRiskMultiplier.toFixed(2)}
+          </span>
+        </div>
       </div>
 
       {/* Wave */}
@@ -118,36 +142,42 @@ export const GameUI = () => {
         </div>
       )}
 
-      {/* Legends */}
-      <div className="pointer-events-none absolute inset-x-2 top-14 flex justify-center">
-        <div className="w-full max-w-4xl rounded-md border border-white/15 bg-black/70 px-4 py-2 text-[11px] shadow-lg shadow-black/30 backdrop-blur-sm">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span className="text-white/70 uppercase tracking-wide">Enemies</span>
-            {enemyLegend.map((enemy) => (
-              <div
-                key={enemy.name}
-                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2 py-1"
-              >
-                <enemy.Icon />
-                <span className="uppercase tracking-wide">
-                  {enemy.name} <span className="text-white/60">· {enemy.detail}</span>
-                </span>
-              </div>
-            ))}
+      {/* Legends - right side vertical */}
+      <div className="pointer-events-none absolute right-4 top-24 flex">
+        <div className="w-64 rounded-md border border-white/15 bg-black/70 px-3 py-3 text-[11px] shadow-lg shadow-black/30 backdrop-blur-sm space-y-3">
+          <div className="space-y-2">
+            <div className="text-white/70 uppercase tracking-wide">Enemies</div>
+            <div className="space-y-1.5">
+              {enemyLegend.map((enemy) => (
+                <div
+                  key={enemy.name}
+                  className="flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-2 py-1.5"
+                >
+                  <enemy.Icon />
+                  <div className="leading-tight">
+                    <div className="uppercase tracking-wide">{enemy.name}</div>
+                    <div className="text-white/60 text-[10px]">{enemy.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span className="text-white/70 uppercase tracking-wide">Power-ups</span>
-            {powerUpLegend.map((powerUp) => (
-              <div
-                key={powerUp.name}
-                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2 py-1"
-              >
-                <powerUp.Icon />
-                <span className="uppercase tracking-wide">
-                  {powerUp.name} <span className="text-white/60">· {powerUp.detail}</span>
-                </span>
-              </div>
-            ))}
+          <div className="space-y-2">
+            <div className="text-white/70 uppercase tracking-wide">Power-ups</div>
+            <div className="space-y-1.5">
+              {powerUpLegend.map((powerUp) => (
+                <div
+                  key={powerUp.name}
+                  className="flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-2 py-1.5"
+                >
+                  <powerUp.Icon />
+                  <div className="leading-tight">
+                    <div className="uppercase tracking-wide">{powerUp.name}</div>
+                    <div className="text-white/60 text-[10px]">{powerUp.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

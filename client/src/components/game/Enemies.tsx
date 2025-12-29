@@ -7,6 +7,7 @@ const ENEMY_COLORS = {
   hulk: "#ff00ff",
   spheroid: "#ffff00",
   enforcer: "#00ffff",
+  controller: "#ffaaee",
 };
 
 const BULLET_SPEED = 15;
@@ -155,6 +156,25 @@ function EnforcerFigure({ color }: { color: string }) {
   );
 }
 
+function ControllerFigure({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh>
+        <cylinderGeometry args={[0.22, 0.22, 0.12, 24]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[0, 0, 0.08]}>
+        <torusGeometry args={[0.32, 0.05, 8, 20]} />
+        <meshStandardMaterial color="#ff66ff" emissive="#ff66ff" emissiveIntensity={0.6} />
+      </mesh>
+      <mesh position={[0, 0.05, 0]}>
+        <octahedronGeometry args={[0.14, 0]} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} />
+      </mesh>
+    </group>
+  );
+}
+
 function EnemyMesh({ enemy }: { enemy: Enemy }) {
   const color = ENEMY_COLORS[enemy.type];
 
@@ -164,6 +184,7 @@ function EnemyMesh({ enemy }: { enemy: Enemy }) {
       {enemy.type === "hulk" && <HulkFigure color={color} />}
       {enemy.type === "spheroid" && <SpheroidFigure color={color} />}
       {enemy.type === "enforcer" && <EnforcerFigure color={color} />}
+      {enemy.type === "controller" && <ControllerFigure color={color} />}
     </group>
   );
 }
@@ -206,6 +227,31 @@ export function Enemies() {
             newX += dirToPlayer.x * enemy.speed * delta;
             newY += dirToPlayer.y * enemy.speed * delta;
             break;
+
+          case "controller": {
+            const wobble =
+              Math.sin(currentTime * 0.8 + enemy.id.charCodeAt(6)) * 0.6;
+            newX += wobble * delta;
+            newY += Math.cos(currentTime * 0.6 + enemy.id.charCodeAt(3)) * 0.5 * delta;
+
+            if (currentTime - (enemy.lastShot || 0) > 3) {
+              newLastShot = currentTime;
+              const spokes = 10;
+              for (let i = 0; i < spokes; i++) {
+                const angle = (Math.PI * 2 * i) / spokes + currentTime * 0.2;
+                addBullet({
+                  id: "",
+                  position: { x: enemy.position.x, y: enemy.position.y },
+                  velocity: {
+                    x: Math.cos(angle) * (BULLET_SPEED * 0.6),
+                    y: Math.sin(angle) * (BULLET_SPEED * 0.6),
+                  },
+                  isPlayer: false,
+                });
+              }
+            }
+            break;
+          }
             
           case "spheroid":
             const wobble = Math.sin(currentTime * 5 + enemy.id.charCodeAt(6)) * 0.3;

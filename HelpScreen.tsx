@@ -75,6 +75,9 @@ export const HelpScreen = () => {
                 <li>
                   <strong>Enforcer (150 pts):</strong> Ranged shooter; keep distance.
                 </li>
+                <li>
+                  <strong>Controller (800 pts):</strong> Holds space, emits radial fire, slows nearby.
+                </li>
               </ul>
             </div>
 
@@ -90,6 +93,9 @@ export const HelpScreen = () => {
                 </li>
                 <li>
                   <strong>Shield:</strong> Blocks one bullet or collision.
+                </li>
+                <li>
+                  <strong>Risk Multiplier:</strong> Higher danger (near enemies, low lives, controllers) boosts score gains; visible as “Risk x” in HUD.
                 </li>
               </ul>
             </div>
