@@ -1,8 +1,8 @@
-# ROBBOTRON 2025 - Game Design Document
+# Robot-Ron - Game Design Document
 
 ## Overview
 
-This is a browser-based update of the classic arcade game Robotron, now titled ROBBOTRON 2025, featuring twin-stick shooter mechanics where players must survive waves of robot enemies while rescuing human family members.
+This is a browser-based update of the classic arcade game Robotron, now titled Robot-Ron, featuring twin-stick shooter mechanics where players must survive waves of robot enemies while rescuing human family members.
 
 ## Gameplay
 

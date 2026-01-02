@@ -1,8 +1,8 @@
-# ROBBOTRON 2025
+# Robot-Ron
 
 ## Overview
 
-This is a browser-based update of the classic arcade game Robotron, now titled ROBBOTRON 2025, built as a full-stack web application. The game features twin-stick shooter mechanics where players must save human families while defeating waves of robot enemies. The project uses a React frontend with Three.js for 3D rendering and an Express backend with PostgreSQL database support.
+This is a browser-based update of the classic arcade game Robotron, now titled Robot-Ron, built as a full-stack web application. The game features twin-stick shooter mechanics where players must save human families while defeating waves of robot enemies. The project uses a React frontend with Three.js for 3D rendering and an Express backend with PostgreSQL database support.
 
 ## User Preferences
 
