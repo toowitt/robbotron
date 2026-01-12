@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useRobotron } from "@/lib/stores/useRobotron";
 
 const SvgFrame = ({ children }: { children: React.ReactNode }) => (
@@ -84,13 +85,19 @@ const ShieldIcon = () => (
 );
 
 export const GameUI = () => {
-  const { phase, score, lives, wave, countdownValue, lastRiskMultiplier } = useRobotron();
+  const { phase, score, lives, wave, countdownValue, lastRiskMultiplier, activePowerUps } = useRobotron();
   const riskColor =
     lastRiskMultiplier >= 2.5
       ? "#ff4444"
       : lastRiskMultiplier >= 1.8
       ? "#ffaa00"
       : "#66ff99";
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(timer);
+  }, []);
 
   const enemyLegend = [
     { name: "Grunt", detail: "Chases", Icon: GruntIcon },
@@ -124,6 +131,21 @@ export const GameUI = () => {
             {lastRiskMultiplier.toFixed(2)}
           </span>
         </div>
+        {activePowerUps.length > 0 && (
+          <div className="mt-3 space-y-1 text-xs text-white/80">
+            <div className="uppercase tracking-wide text-white/60">Power-ups</div>
+            {activePowerUps.map((powerUp) => {
+              const remaining = Math.max(0, powerUp.expiresAt - now);
+              const seconds = Math.ceil(remaining / 1000);
+              return (
+                <div key={powerUp.type} className="flex items-center gap-2">
+                  <span className="uppercase">{powerUp.type}</span>
+                  <span className="text-white/60">{seconds}s</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Wave */}

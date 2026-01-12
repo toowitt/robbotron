@@ -1,8 +1,8 @@
-# Robot-Ron - Game Design Document
+# ROBOTRON - Game Design Document
 
 ## Overview
 
-This is a browser-based update of the classic arcade game Robotron, now titled Robot-Ron, featuring twin-stick shooter mechanics where players must survive waves of robot enemies while rescuing human family members.
+This is a browser-based update of the classic arcade game Robotron, now titled ROBOTRON, featuring twin-stick shooter mechanics where players must survive waves of robot enemies while rescuing human family members.
 
 ## Gameplay
 

@@ -17,7 +17,7 @@ export function MenuScreen() {
             textShadow: "0 0 30px rgba(255,0,255,0.5)",
           }}
         >
-          ROBOT-RON
+          ROBOTRON
         </h1>
         <h2 className="text-2xl text-cyan-400 font-mono mb-8">Arcade Remake</h2>
         

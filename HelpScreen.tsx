@@ -3,7 +3,7 @@ export const HelpScreen = () => {
     <div className="absolute inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
       <div className="w-full max-w-5xl rounded-lg border-2 border-cyan-400 bg-gray-900 p-8 text-white shadow-lg shadow-cyan-400/50">
         <h1 className="mb-2 text-center text-4xl font-bold text-yellow-400">
-          ROBOT-RON – HELP
+          ROBOTRON – HELP
         </h1>
         <p className="mb-6 text-center text-white/80">
           Save the last human family, survive the waves, and push your high score.

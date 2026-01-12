@@ -1,6 +1,6 @@
-# Robot-Ron
+# ROBOTRON
 
-Arcade-inspired Robot-Ron built with Vite + React for the client and a lightweight Express wrapper for serving the built assets. Uses TypeScript end-to-end and ships a single `dist` folder when built.
+Arcade-inspired ROBOTRON built with Vite + React for the client and a lightweight Express wrapper for serving the built assets. Uses TypeScript end-to-end and ships a single `dist` folder when built.
 
 ## Local development
 - Requirements: Node 20+ and npm.
